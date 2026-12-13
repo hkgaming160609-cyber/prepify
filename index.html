@@ -1,0 +1,80 @@
+<!DOCTYPE html><html lang="bn"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Prepify</title>
+<style>
+*{box-sizing:border-box;font-family:system-ui,sans-serif}body{margin:0;background:#f1f5f9;color:#0f172a;padding:12px;line-height:1.5}
+.box{max-width:680px;margin:0 auto 10px;background:#fff;border:1px solid #e2e8f0;border-radius:10px;padding:14px}
+.brand{margin:0;font-size:22px;color:#1d4ed8}.muted{color:#475569;font-size:13px}.hide{display:none}
+.row{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}.g2{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+button,select,input{padding:9px 11px;border:1px solid #cbd5e1;border-radius:8px;font-size:14px;background:#f8fafc;color:#0f172a;cursor:pointer}
+input,select{width:100%;background:#fff;margin-top:4px;cursor:text}select{cursor:pointer}
+.btn{background:#1d4ed8;color:#fff;border-color:#1d4ed8;font-weight:700}.ok{background:#dcfce7;border-color:#16a34a;color:#166534}.bad{background:#fee2e2;border-color:#dc2626;color:#991b1b}
+.opt{display:block;width:100%;text-align:left;margin-top:6px}.item{border:1px solid #e2e8f0;border-radius:8px;padding:8px;margin-top:6px;background:#f8fafc}
+</style></head><body>
+<div class="box"><h1 class="brand">Prepify</h1><div class="muted">এইচএসসি • ব্যবসায় শিক্ষা — হিসাববিজ্ঞান, ফিন্যান্স, উৎপাদন ও ব্যবসায় সংগঠন</div>
+<div class="row"><button class="btn" id="tabHome">হোম</button><button id="tabPlay">অনুশীলন</button><button id="tabHist">রেকর্ড ও ভুল</button><button id="tabAdm">অ্যাডমিন</button></div></div>
+<div class="box" id="vHome"><h3>বিষয়, অধ্যায় ও সময় (মিনিট) বেছে নাও</h3>
+<select id="sSub"></select><select id="sChap"></select><input id="iMin" type="number" value="5" min="1">
+<div class="row"><button class="btn" id="bPrac">অনুশীলন</button><button class="btn ok" id="bExam">পরীক্ষা</button></div></div>
+<div class="box hide" id="vPlay"><div id="pHead" style="font-weight:700;color:#1d4ed8"></div><div id="pQBox"><h3 id="pQ"></h3><div id="pOpts"></div><div id="pFb" style="font-weight:700;margin-top:8px"></div>
+<div class="row"><button id="bPrev">আগেরটি</button><button id="bNext">পরেরটি</button><button class="btn ok hide" id="bFin">জমা দাও</button></div></div>
+<div id="pRes" class="hide"><h3>ফলাফল</h3><div id="pResTxt" style="font-weight:700"></div><div class="row"><button class="btn bad" id="bWrongGo">ভুল প্রশ্ন অনুশীলন</button></div></div></div>
+<div class="box hide" id="vHist"><h3>ভুল প্রশ্ন</h3><div id="hWrongTxt" class="muted"></div><button class="btn bad" id="bWrongStart">ভুল প্রশ্ন শুরু করো</button>
+<h3>পূর্বের পরীক্ষার রেকর্ড</h3><div id="hList"></div></div>
+<div class="box hide" id="vAdm"><h3>নতুন প্রশ্ন যোগ (এইচএসসি • ব্যবসায় শিক্ষা)</h3>
+<div class="g2"><select id="aSub"><option>হিসাববিজ্ঞান</option><option>ফিন্যান্স</option><option>উৎপাদন</option><option>ব্যবসায় সংগঠন</option></select><input id="aChap" placeholder="অধ্যায়"></div>
+<input id="aQ" placeholder="প্রশ্ন">
+<div class="g2"><input id="aO0" placeholder="অপশন ১"><input id="aO1" placeholder="অপশন ২"><input id="aO2" placeholder="অপশন ৩"><input id="aO3" placeholder="অপশন ৪"></div>
+<select id="aCor"><option value="0">সঠিক: অপশন ১</option><option value="1">সঠিক: অপশন ২</option><option value="2">সঠিক: অপশন ৩</option><option value="3">সঠিক: অপশন ৪</option></select>
+<button class="btn ok" id="aSave">সংরক্ষণ</button><div id="aList"></div></div>
+<script>(function(){
+var SUBS=['হিসাববিজ্ঞান','ফিন্যান্স','উৎপাদন','ব্যবসায় সংগঠন'];
+var BANK=[
+  {id:1,s:'হিসাববিজ্ঞান',c:'অধ্যায় ১: পরিচিতি',q:'হিসাববিজ্ঞানের মূল ভিত্তি কী?',o:['লেনদেন','বিজ্ঞাপন','পরিবহন','প্রচার'],a:0},
+  {id:2,s:'হিসাববিজ্ঞান',c:'অধ্যায় ২: হিসাবের বই',q:'জাবেদাকে কী বলা হয়?',o:['প্রধান বই','সহকারী বই','প্রাথমিক বই','খতিয়ান'],a:2},
+  {id:3,s:'ফিন্যান্স',c:'অধ্যায় ১: অর্থায়ন',q:'অর্থায়নের প্রধান কাজ কী?',o:['তহবিল সংগ্রহ ও বণ্টন','পণ্য উৎপাদন','কর্মী নিয়োগ','বিজ্ঞাপন'],a:0},
+  {id:4,s:'ফিন্যান্স',c:'অধ্যায় ৩: সময়মূল্য',q:'অর্থের সময়মূল্যের প্রধান কারণ কী?',o:['সুদ বা মুনাফার সুযোগ','কাগজের দাম','ব্যাংকের ছুটি','মুদ্রার রঙ'],a:0},
+  {id:5,s:'উৎপাদন',c:'অধ্যায় ১: পরিচিতি',q:'উৎপাদনের মাধ্যমে কী সৃষ্টি হয়?',o:['উপযোগ','ক্ষতি','অপচয়','ঋণ'],a:0},
+  {id:6,s:'উৎপাদন',c:'অধ্যায় ২: উপাদান',q:'নিচের কোনটি প্রাথমিক উপাদান?',o:['ভূমি','বীমা','ব্যাংকিং','পরিবহন'],a:0},
+  {id:7,s:'ব্যবসায় সংগঠন',c:'অধ্যায় ১: মৌলিক ধারণা',q:'ব্যবসায়ের প্রধান উদ্দেশ্য কী?',o:['মুনাফা অর্জন','সমাজসেবা','বিনোদন','প্রচার'],a:0},
+  {id:8,s:'ব্যবসায় সংগঠন',c:'অধ্যায় ২: পরিবেশ',q:'কোনটি অভ্যন্তরীণ পরিবেশ?',o:['ব্যবস্থাপনা ও জনবল','আইন','আবহাওয়া','মুদ্রাস্ফীতি'],a:0}
+];
+var K='prepify_hsc_bus_v2',D={qs:BANK,w:[],h:[]};
+function merge(sq){var m={},o=[],i;for(i=0;i<BANK.length;i++){m[BANK[i].id]=BANK[i];o.push(BANK[i]);}
+if(sq)for(i=0;i<sq.length;i++)if(SUBS.indexOf(sq[i].s)!==-1&&!m[sq[i].id]){m[sq[i].id]=sq[i];o.unshift(sq[i]);}return o;}
+function ld(){try{var r=localStorage.getItem(K),p=r?JSON.parse(r):null;return p?{qs:merge(p.qs),w:p.w||[],h:p.h||[]}:JSON.parse(JSON.stringify(D));}catch(e){return JSON.parse(JSON.stringify(D));}}
+function sv(x){try{localStorage.setItem(K,JSON.stringify(x));}catch(e){}}
+var db=ld(),st={s:'',c:'',m:'p',list:[],i:0,ans:{},tm:null,sec:0},$=function(id){return document.getElementById(id);};
+function tab(v){['vHome','vPlay','vHist','vAdm'].forEach(function(x){$(x).className=(x===v)?'box':'box hide';});if(v==='vHist')drawH();if(v==='vAdm')drawA();}
+function stop(){if(st.tm){clearInterval(st.tm);st.tm=null;}}
+function onS(){st.s=$('sSub').value;var chs=[],seen={};db.qs.forEach(function(q){if(q.s===st.s&&!seen[q.c]){seen[q.c]=1;chs.push(q.c);}});
+$('sChap').innerHTML='<option value="">সব অধ্যায়</option>'+chs.map(function(x){return'<option>'+x+'</option>';}).join('');}
+function init(){$('sSub').innerHTML=SUBS.map(function(x){return'<option>'+x+'</option>';}).join('');onS();}
+function start(m){st.s=$('sSub').value;st.c=$('sChap').value;var pool=db.qs.filter(function(q){return q.s===st.s&&(!st.c||q.c===st.c);});
+if(!pool.length)return alert('প্রশ্ন নেই।');stop();st.m=m;st.list=pool;st.i=0;st.ans={};$('pRes').className='hide';$('pQBox').className='';
+$('bFin').className=(m==='e')?'btn ok':'btn ok hide';if(m==='e'){st.sec=(Number($('iMin').value)||5)*60;st.tm=setInterval(function(){st.sec--;drawQ();if(st.sec<=0){stop();finish();}},1000);}tab('vPlay');drawQ();}
+function markW(id,bad){var idx=db.w.indexOf(id);if(bad&&idx===-1)db.w.push(id);if(!bad&&idx!==-1)db.w.splice(idx,1);sv(db);}
+function drawQ(){var q=st.list[st.i],pk=st.ans[q.id],lbs=['ক','খ','গ','ঘ'];
+$('pHead').textContent=(st.m==='e'?'পরীক্ষা ('+Math.max(0,st.sec)+'সে) - ':'অনুশীলন - ')+'প্রশ্ন '+(st.i+1)+'/'+st.list.length;
+$('pQ').textContent=q.q;$('pOpts').innerHTML='';q.o.forEach(function(t,idx){var b=document.createElement('button');b.className='opt';
+if(st.m==='e'&&pk===idx)b.className='opt ok';else if(st.m!=='e'&&pk!==undefined){if(idx===q.a)b.className='opt ok';else if(pk===idx)b.className='opt bad';}
+b.textContent=lbs[idx]+'. '+t;b.onclick=function(){st.ans[q.id]=idx;if(st.m!=='e')markW(q.id,idx!==q.a);drawQ();};$('pOpts').appendChild(b);});
+$('pFb').textContent=(st.m!=='e'&&pk!==undefined)?(pk===q.a?'সঠিক উত্তর!':'ভুল! সঠিক: '+lbs[q.a]+'. '+q.o[q.a]):'';}
+function finish(){stop();var ok=0,bad=0;st.list.forEach(function(q){if(st.ans[q.id]===q.a){ok++;markW(q.id,false);}else{bad++;markW(q.id,true);}});
+$('pQBox').className='hide';$('pRes').className='';$('pResTxt').textContent='মোট: '+st.list.length+' | সঠিক: '+ok+' | ভুল/বাদ: '+bad;
+db.h.unshift({d:new Date().toLocaleString('bn-BD'),s:st.s,ok:ok,bad:bad,t:st.list.length});sv(db);}
+function startW(){var wl=db.qs.filter(function(q){return db.w.indexOf(q.id)!==-1;});if(!wl.length)return alert('ভুল প্রশ্ন নেই।');
+stop();st.m='w';st.list=wl;st.i=0;st.ans={};$('pRes').className='hide';$('pQBox').className='';$('bFin').className='btn ok hide';tab('vPlay');drawQ();}
+function drawH(){$('hWrongTxt').textContent='সংরক্ষিত ভুল প্রশ্ন: '+db.w.length+'টি';
+$('hList').innerHTML=db.h.length?db.h.map(function(x){return'<div class="item"><b>'+x.s+'</b> — সঠিক: '+x.ok+'/'+x.t+' | ভুল: '+x.bad+'<br><span class="muted">'+x.d+'</span></div>';}).join(''):'<div class="muted">কোনো রেকর্ড নেই।</div>';}
+function drawA(){$('aList').innerHTML='';db.qs.forEach(function(q){var d=document.createElement('div');d.className='item';
+d.innerHTML='<span class="muted">'+q.s+' | '+q.c+'</span><br><b>'+q.q+'</b><br><small style="color:#16a34a">সঠিক: '+q.o[q.a]+'</small> ';
+var del=document.createElement('button');del.className='bad';del.textContent='মুছো';del.onclick=function(){db.qs=db.qs.filter(function(x){return x.id!==q.id;});sv(db);drawA();onS();};
+d.appendChild(del);$('aList').appendChild(d);});}
+$('tabHome').onclick=function(){tab('vHome');};$('tabPlay').onclick=function(){tab('vPlay');};$('tabHist').onclick=function(){tab('vHist');};$('tabAdm').onclick=function(){tab('vAdm');};
+$('sSub').onchange=onS;$('bPrac').onclick=function(){start('p');};$('bExam').onclick=function(){start('e');};
+$('bPrev').onclick=function(){if(st.i>0){st.i--;drawQ();}};$('bNext').onclick=function(){if(st.i<st.list.length-1){st.i++;drawQ();}};$('bFin').onclick=finish;
+$('bWrongGo').onclick=startW;$('bWrongStart').onclick=startW;
+$('aSave').onclick=function(){var c=$('aChap').value.trim(),q=$('aQ').value.trim(),o=[$('aO0').value.trim(),$('aO1').value.trim(),$('aO2').value.trim(),$('aO3').value.trim()];
+if(!c||!q||o.some(function(x){return!x;}))return alert('সব ঘর পূরণ করো।');
+db.qs.unshift({id:Date.now(),s:$('aSub').value,c:c,q:q,o:o,a:Number($('aCor').value)});sv(db);onS();drawA();alert('সংরক্ষিত হয়েছে।');};
+init();
+})();</script></body></html>
